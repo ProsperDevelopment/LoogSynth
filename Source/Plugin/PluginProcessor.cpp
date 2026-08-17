@@ -13,15 +13,58 @@ LoogSynthProcessor::~LoogSynthProcessor() {}
 
 void LoogSynthProcessor::prepareToPlay(double sampleRate, int samplesPerBlock)
 {
-    juce::ignoreUnused(sampleRate, samplesPerBlock);
+    synth.prepareToPlay(sampleRate, samplesPerBlock);
 }
 
 void LoogSynthProcessor::processBlock(juce::AudioBuffer<float>& buffer,
                                        juce::MidiBuffer& midiMessages)
 {
     juce::ScopedNoDenormals noDenormals;
-    juce::ignoreUnused(midiMessages);
+
     buffer.clear();
+
+    // Process MIDI messages
+    for (const auto metadata : midiMessages)
+    {
+        const auto msg = metadata.getMessage();
+        if (msg.isNoteOn())
+            synth.noteOn(msg.getNoteNumber(), msg.getFloatVelocity());
+        else if (msg.isNoteOff())
+            synth.noteOff(msg.getNoteNumber());
+    }
+
+    // Update synth parameters from APVTS
+    if (auto* op1Level = apvts.getRawParameterValue("op1_level"))
+        synth.setModulationIndex(op1Level->load() / 100.0 * 10.0);
+    if (auto* op1Ratio = apvts.getRawParameterValue("op1_ratio"))
+        synth.setModulatorRatio(op1Ratio->load());
+    if (auto* op1Feedback = apvts.getRawParameterValue("op1_feedback"))
+        synth.setFeedbackAmount(op1Feedback->load() / 100.0);
+    if (auto* attack = apvts.getRawParameterValue("amp_attack"))
+        synth.setAttack(attack->load());
+    if (auto* decay = apvts.getRawParameterValue("amp_decay"))
+        synth.setDecay(decay->load());
+    if (auto* sus = apvts.getRawParameterValue("amp_sustain"))
+        synth.setSustain(sus->load() / 100.0);
+    if (auto* rel = apvts.getRawParameterValue("amp_release"))
+        synth.setRelease(rel->load());
+
+    // Render audio
+    int numSamples = buffer.getNumSamples();
+    float* leftChannel = buffer.getWritePointer(0);
+    float* rightChannel = buffer.getNumChannels() > 1
+        ? buffer.getWritePointer(1) : leftChannel;
+
+    float* channels[2] = { leftChannel, rightChannel };
+    synth.processBlock(channels, numSamples);
+
+    // Apply volume
+    float volume = 0.75f;
+    if (auto* vol = apvts.getRawParameterValue("volume"))
+        volume = vol->load() / 100.0f;
+    buffer.applyGain(0, 0, numSamples, volume);
+    if (buffer.getNumChannels() > 1)
+        buffer.applyGain(1, 0, numSamples, volume);
 }
 
 juce::AudioProcessorEditor* LoogSynthProcessor::createEditor()

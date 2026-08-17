@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include "../Synth/SynthEngine.h"
 
 class LoogSynthProcessor : public juce::AudioProcessor
 {
@@ -32,6 +33,7 @@ public:
     void setStateInformation(const void* data, int sizeInBytes) override;
 
     juce::AudioProcessorValueTreeState apvts;
+    SynthEngine synth;
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();

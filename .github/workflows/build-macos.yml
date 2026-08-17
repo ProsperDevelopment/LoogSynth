@@ -1,0 +1,49 @@
+name: Build macOS VST3
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: brew install cmake
+
+      - name: Configure
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build VST3
+        run: cmake --build build --target LoogSynth_VST3 -j$(sysctl -n hw.ncpu)
+
+      - name: Build Standalone
+        run: cmake --build build --target LoogSynth_Standalone -j$(sysctl -n hw.ncpu)
+
+      - name: Build AU
+        run: cmake --build build --target LoogSynth_AU -j$(sysctl -n hw.ncpu)
+
+      - name: Create installer DMG
+        run: |
+          mkdir -p dist/LoogSynth
+          cp -R build/LoogSynth_artefacts/Release/VST3/LoogSynth.vst3 dist/LoogSynth/
+          cp -R build/LoogSynth_artefacts/Release/Standalone/LoogSynth.app dist/LoogSynth/
+          cp -R build/LoogSynth_artefacts/Release/Standalone/LoogSynth.component dist/LoogSynth/ 2>/dev/null || true
+          hdiutil create -volname "LoogSynth" -srcfolder dist/LoogSynth -ov -format UDZO dist/LoogSynth.dmg
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: LoogSynth-macOS
+          path: dist/LoogSynth.dmg
+
+      - name: Upload VST3
+        uses: actions/upload-artifact@v4
+        with:
+          name: LoogSynth-VST3
+          path: build/LoogSynth_artefacts/Release/VST3/LoogSynth.vst3
