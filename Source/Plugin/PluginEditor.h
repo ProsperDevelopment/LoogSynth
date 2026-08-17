@@ -1,7 +1,8 @@
 #pragma once
 
 #include <JuceHeader.h>
-#include "PluginProcessor.h"
+
+class LoogSynthProcessor;
 
 class LoogSynthEditor : public juce::AudioProcessorEditor
 {
