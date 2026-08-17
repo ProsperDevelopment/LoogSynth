@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include "PluginProcessor.h"
 
 LoogSynthEditor::LoogSynthEditor(LoogSynthProcessor& p)
     : AudioProcessorEditor(&p), processorRef(p)

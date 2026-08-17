@@ -1,5 +1,5 @@
 #include "SynthEngine.h"
-#include <JuceHeader.h>
+#include <juce_dsp/juce_dsp.h>
 
 void SynthEngine::prepareToPlay(double sr, int /*samplesPerBlock*/)
 {

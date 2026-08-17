@@ -1,6 +1,6 @@
 #pragma once
 
-#include <JuceHeader.h>
+#include <juce_audio_processors/juce_audio_processors.h>
 
 class LoogSynthProcessor : public juce::AudioProcessor
 {
@@ -9,6 +9,7 @@ public:
     ~LoogSynthProcessor() override;
 
     void prepareToPlay(double sampleRate, int samplesPerBlock) override;
+    void releaseResources() override {}
     void processBlock(juce::AudioBuffer<float>&, juce::MidiBuffer&) override;
 
     juce::AudioProcessorEditor* createEditor() override;

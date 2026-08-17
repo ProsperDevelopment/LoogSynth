@@ -9,7 +9,7 @@ public:
 
     void noteOn(int midiNote, double velocity, double sampleRate);
     void noteOff();
-    inline double processSample();
+    double processSample();
     bool isActive() const;
 
     void reset();

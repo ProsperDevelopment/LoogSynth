@@ -1,5 +1,6 @@
 #include "PluginProcessor.h"
 #include "PluginEditor.h"
+#include <juce_dsp/juce_dsp.h>
 
 LoogSynthProcessor::LoogSynthProcessor()
     : AudioProcessor(BusesProperties()
@@ -25,7 +26,7 @@ void LoogSynthProcessor::processBlock(juce::AudioBuffer<float>& buffer,
 
 juce::AudioProcessorEditor* LoogSynthProcessor::createEditor()
 {
-    return std::make_unique<LoogSynthEditor>(*this);
+    return new LoogSynthEditor(*this);
 }
 
 void LoogSynthProcessor::getStateInformation(juce::MemoryBlock& destData)
@@ -291,4 +292,9 @@ LoogSynthProcessor::createParameterLayout()
     }
 
     return layout;
+}
+
+juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
+{
+    return new LoogSynthProcessor();
 }

@@ -13,7 +13,7 @@ public:
 
     void setAttack(double seconds) { attackTime = seconds; }
     void setDecay(double seconds) { decayTime = seconds; }
-    void setSustain(double level) { sustainLevel = std::clamp(level, 0.0, 1.0); }
+    void setSustain(double value) { sustainLevel = std::clamp(value, 0.0, 1.0); }
     void setRelease(double seconds) { releaseTime = seconds; }
     void setSampleRate(double sr) { sampleRate = sr; }
     void setCurve(CurveType type) { curve = type; }
