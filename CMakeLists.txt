@@ -9,7 +9,7 @@ set(JUCE_USE_CURL OFF CACHE BOOL "" FORCE)
 set(JUCE_USE_WEBKIT OFF CACHE BOOL "" FORCE)
 set(JUCE_WEBBROWSER OFF CACHE BOOL "" FORCE)
 set(JUCE_ALSA OFF CACHE BOOL "" FORCE)
-set(JUCE_JACK OFF CACHE BOOL "" FORCE)
+set(JUCE_JACK ON CACHE BOOL "" FORCE)
 set(JUCE_USE_ANDROID_OBOE OFF CACHE BOOL "" FORCE)
 set(JUCE_USE_WINRT_MIDI OFF CACHE BOOL "" FORCE)
 set(JUCE_DISABLE_JUCE_EXTRAS OFF CACHE BOOL "" FORCE)
@@ -65,3 +65,26 @@ target_link_libraries(LoogSynth
         juce::juce_recommended_warning_flags
         juce::juce_recommended_lto_flags
 )
+
+# ── Standalone JACK app (no JUCE audio devices needed) ────────────────────────
+find_package(PkgConfig)
+pkg_check_modules(JACK REQUIRED jack)
+
+add_executable(LoogSynth_Standalone
+    Source/Standalone/main.cpp
+    Source/Synth/FMOscillator.cpp
+    Source/Synth/Envelope.cpp
+    Source/Synth/Voice.cpp
+)
+
+target_include_directories(LoogSynth_Standalone PRIVATE
+    ${CMAKE_SOURCE_DIR}/Source
+    ${JACK_INCLUDE_DIRS}
+)
+
+target_link_libraries(LoogSynth_Standalone PRIVATE
+    ${JACK_LIBRARIES}
+    m
+)
+
+target_compile_features(LoogSynth_Standalone PRIVATE cxx_std_17)
