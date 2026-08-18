@@ -326,14 +326,24 @@ void LoogSynthEditor::paint(juce::Graphics& g)
     if (!logoPath.isEmpty())
     {
         juce::Graphics::ScopedSaveState state(g);
-        float logoW = 400.0f;
-        float logoH = 365.0f;
-        float x = (float)bounds.getWidth() - logoW + 60.0f;
-        float y = (float)bounds.getHeight() - logoH + 30.0f;
         g.setColour(juce::Colour(0xFF2A3A5C));
-        g.setOrigin(juce::Point<int>((int)x, (int)y));
-        g.addTransform(juce::AffineTransform::rotation(-0.12f, logoW * 0.5f, logoH * 0.5f));
-        g.fillPath(logoPath, juce::AffineTransform::scale(2.5f).translated(-200.0f, -180.0f));
+
+        // Get path bounds and compute transform to fit desired area
+        auto pathBounds = logoPath.getBoundsTransformed(juce::AffineTransform());
+        float targetW = 350.0f;
+        float targetH = 320.0f;
+        float x = (float)bounds.getWidth() - targetW + 40.0f;
+        float y = (float)bounds.getHeight() - targetH + 20.0f;
+
+        // Scale to fit, then translate to position, then rotate slightly
+        auto t = juce::AffineTransform::scale(
+            targetW / pathBounds.getWidth(),
+            targetH / pathBounds.getHeight(),
+            pathBounds.getX(), pathBounds.getY())
+            .translated(x - pathBounds.getX(), y - pathBounds.getY())
+            .rotated(-0.1f, x + targetW * 0.5f, y + targetH * 0.5f);
+
+        g.fillPath(logoPath, t);
     }
 
     // Section dividers
