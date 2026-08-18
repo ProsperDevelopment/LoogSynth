@@ -127,6 +127,24 @@ LoogSynthProcessor::createParameterLayout()
         juce::ParameterID{"pan", 1}, "Pan",
         juce::NormalisableRange<float>(-100.0f, 100.0f), 0.0f));
 
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{"octave", 1}, "Octave",
+        juce::NormalisableRange<float>(-3.0f, 3.0f, 1.0f), 0.0f));
+
+    // ── Arpeggiator ──────────────────────────────────────────────────────────
+
+    layout.add(std::make_unique<juce::AudioParameterChoice>(
+        juce::ParameterID{"arp_type", 1}, "Arp Type",
+        juce::StringArray{"Off", "Up", "Down", "UpDown", "Random"}, 0));
+
+    layout.add(std::make_unique<juce::AudioParameterChoice>(
+        juce::ParameterID{"arp_div", 1}, "Arp Division",
+        juce::StringArray{"1/4", "1/8", "1/8T", "1/16", "1/16T", "1/32"}, 3));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{"arp_gate", 1}, "Arp Gate",
+        juce::NormalisableRange<float>(10.0f, 100.0f), 70.0f));
+
     // ── Per-Operator (×4) ──────────────────────────────────────────────────
 
     const juce::StringArray waveforms{"Sine", "Saw", "Square", "Triangle", "Noise"};
@@ -325,6 +343,10 @@ LoogSynthProcessor::createParameterLayout()
             juce::ParameterID(id + "_depth"), "LFO" + juce::String(i) + " Depth",
             juce::NormalisableRange<float>(0.0f, 100.0f), 0.0f));
 
+        layout.add(std::make_unique<juce::AudioParameterFloat>(
+            juce::ParameterID(id + "_p_depth"), "LFO" + juce::String(i) + " Pitch Depth",
+            juce::NormalisableRange<float>(0.0f, 100.0f), 0.0f));
+
         layout.add(std::make_unique<juce::AudioParameterChoice>(
             juce::ParameterID(id + "_destination"), "LFO" + juce::String(i) + " Destination",
             lfoDestinations, 0));
@@ -333,6 +355,10 @@ LoogSynthProcessor::createParameterLayout()
             juce::ParameterID(id + "_phase"), "LFO" + juce::String(i) + " Phase",
             juce::NormalisableRange<float>(0.0f, 360.0f), 0.0f));
     }
+
+    // ── Randomize (trigger) ────────────────────────────────────────────────
+    layout.add(std::make_unique<juce::AudioParameterBool>(
+        juce::ParameterID{"randomize", 1}, "Randomize", false));
 
     return layout;
 }

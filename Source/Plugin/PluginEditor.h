@@ -17,74 +17,63 @@ private:
     LoogSynthProcessor& processorRef;
 
     // Section labels
-    juce::Label fmSectionLabel, filterSectionLabel, envelopeSectionLabel, outputSectionLabel;
+    juce::Label editSectionLabel, controlSectionLabel;
 
-    // FM Oscillator controls
-    juce::Slider fmDepthSlider;
-    juce::Label fmDepthLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> fmDepthAttachment;
+    // ── Edit Parameters ─────────────────────────────────────────────────────
+    // Modulator envelope
+    juce::Slider modAttackSlider, modDecaySlider;
+    juce::Label modAttackLabel, modDecayLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> modAttackAttachment, modDecayAttachment;
 
-    juce::Slider op1RatioSlider;
-    juce::Label op1RatioLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> op1RatioAttachment;
+    // Carrier envelope
+    juce::Slider carAttackSlider, carDecaySlider;
+    juce::Label carAttackLabel, carDecayLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> carAttackAttachment, carDecayAttachment;
 
-    juce::Slider op1LevelSlider;
-    juce::Label op1LevelLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> op1LevelAttachment;
+    // LFO
+    juce::Slider lfoRateSlider, lfoPDepthSlider;
+    juce::Label lfoRateLabel, lfoPDepthLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> lfoRateAttachment, lfoPDepthAttachment;
 
-    juce::Slider op2RatioSlider;
-    juce::Label op2RatioLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> op2RatioAttachment;
-
-    juce::Slider op2LevelSlider;
-    juce::Label op2LevelLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> op2LevelAttachment;
-
+    // Algorithm
     juce::ComboBox algorithmBox;
     juce::Label algorithmLabel;
     std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> algorithmAttachment;
 
-    // Filter controls
-    juce::Slider cutoffSlider;
-    juce::Label cutoffLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cutoffAttachment;
+    // Randomize
+    juce::TextButton randomizeButton{"RND"};
 
-    juce::Slider resonanceSlider;
-    juce::Label resonanceLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> resonanceAttachment;
+    // ── Controls ────────────────────────────────────────────────────────────
+    juce::Slider transposeSlider, velocitySlider, octaveSlider;
+    juce::Label transposeLabel, velocityLabel, octaveLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> transposeAttachment, velocityAttachment, octaveAttachment;
 
-    juce::Slider filterOverdriveSlider;
-    juce::Label filterOverdriveLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> filterOverdriveAttachment;
+    juce::ComboBox arpTypeBox, arpDivBox;
+    juce::Label arpTypeLabel, arpDivLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::ComboBoxAttachment> arpTypeAttachment, arpDivAttachment;
 
-    // Amp Envelope controls
-    juce::Slider ampAttackSlider;
-    juce::Label ampAttackLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> ampAttackAttachment;
+    juce::Slider chorusMixSlider, reverbMixSlider;
+    juce::Label chorusMixLabel, reverbMixLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> chorusMixAttachment, reverbMixAttachment;
 
-    juce::Slider ampDecaySlider;
-    juce::Label ampDecayLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> ampDecayAttachment;
+    // ── Existing controls (kept) ────────────────────────────────────────────
+    juce::Slider fmDepthSlider, volumeSlider, panSlider;
+    juce::Label fmDepthLabel, volumeLabel, panLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> fmDepthAttachment, volumeAttachment, panAttachment;
 
-    juce::Slider ampSustainSlider;
-    juce::Label ampSustainLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> ampSustainAttachment;
+    juce::Slider cutoffSlider, resonanceSlider, filterOverdriveSlider;
+    juce::Label cutoffLabel, resonanceLabel, filterOverdriveLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> cutoffAttachment, resonanceAttachment, filterOverdriveAttachment;
 
-    juce::Slider ampReleaseSlider;
-    juce::Label ampReleaseLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> ampReleaseAttachment;
+    juce::Slider ampAttackSlider, ampDecaySlider, ampSustainSlider, ampReleaseSlider;
+    juce::Label ampAttackLabel, ampDecayLabel, ampSustainLabel, ampReleaseLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> ampAttackAttachment, ampDecayAttachment, ampSustainAttachment, ampReleaseAttachment;
 
-    // Output controls
-    juce::Slider volumeSlider;
-    juce::Label volumeLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> volumeAttachment;
+    std::unique_ptr<juce::Drawable> logoDrawable;
+    juce::Path logoPath;
 
-    juce::Slider panSlider;
-    juce::Label panLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> panAttachment;
-
-    void setupRotarySlider(juce::Slider& slider, juce::Label& label, const juce::String& text,
-                           const juce::String& paramId);
+    void setupKnob(juce::Slider& slider, juce::Label& label, const juce::String& text,
+                   const juce::String& paramId);
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(LoogSynthEditor)
 };
