@@ -42,6 +42,7 @@ target_sources(LoogSynth PRIVATE
     Source/Synth/Envelope.cpp
     Source/Synth/Voice.cpp
     Source/Synth/SynthEngine.cpp
+    Source/Synth/ym2149/ayumi.c
 )
 
 target_compile_features(LoogSynth PRIVATE cxx_std_17)

@@ -34,12 +34,6 @@ void LoogSynthProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     }
 
     // Update synth parameters from APVTS
-    if (auto* op1Level = apvts.getRawParameterValue("op1_level"))
-        synth.setModulationIndex(op1Level->load() / 100.0 * 10.0);
-    if (auto* op1Ratio = apvts.getRawParameterValue("op1_ratio"))
-        synth.setModulatorRatio(op1Ratio->load());
-    if (auto* op1Feedback = apvts.getRawParameterValue("op1_feedback"))
-        synth.setFeedbackAmount(op1Feedback->load() / 100.0);
     if (auto* attack = apvts.getRawParameterValue("amp_attack"))
         synth.setAttack(attack->load());
     if (auto* decay = apvts.getRawParameterValue("amp_decay"))
@@ -49,14 +43,25 @@ void LoogSynthProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     if (auto* rel = apvts.getRawParameterValue("amp_release"))
         synth.setRelease(rel->load());
 
+    // Noise control
+    if (auto* noiseVol = apvts.getRawParameterValue("op1_level"))
+        synth.setNoiseEnabled(noiseVol->load() > 0.0f);
+    if (auto* noiseP = apvts.getRawParameterValue("lfo1_rate"))
+        synth.setNoisePeriod((int)(noiseP->load()));
+
     // Render audio
     int numSamples = buffer.getNumSamples();
     float* leftChannel = buffer.getWritePointer(0);
     float* rightChannel = buffer.getNumChannels() > 1
         ? buffer.getWritePointer(1) : leftChannel;
 
-    float* channels[2] = { leftChannel, rightChannel };
-    synth.processBlock(channels, numSamples);
+    for (int i = 0; i < numSamples; ++i)
+    {
+        float l, r;
+        synth.processSample(l, r);
+        leftChannel[i] = l;
+        rightChannel[i] = r;
+    }
 
     // Apply volume
     float volume = 0.75f;
