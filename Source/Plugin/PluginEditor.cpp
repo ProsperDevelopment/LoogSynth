@@ -125,9 +125,9 @@ void LoogSynthEditor::paint(juce::Graphics& g)
 
 void LoogSynthEditor::resized()
 {
-    const int knobSize = 64;
-    const int largeKnobSize = 80;
-    const int labelH = 16;
+    const int knobSize = 72;
+    const int largeKnobSize = 88;
+    const int labelH = 18;
     const int topY = 55;
 
     auto placeKnob = [&](juce::Slider& slider, juce::Label& label, int x, int y, int size)
@@ -182,18 +182,18 @@ void LoogSynthEditor::setupKnob(juce::Slider& slider, juce::Label& label, const 
                                  const juce::String& paramId)
 {
     slider.setSliderStyle(juce::Slider::RotaryHorizontalDrag);
-    slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 60, 18);
+    slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 70, 20);
     slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xFFE94560));
     slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xFF3D3D50));
-    slider.setColour(juce::Slider::thumbColourId, juce::Colour(0xFFEAEAEA));
-    slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xFFEAEAEA));
+    slider.setColour(juce::Slider::thumbColourId, juce::Colour(0xFFFFFFFF));
+    slider.setColour(juce::Slider::textBoxTextColourId, juce::Colour(0xFFFFFFFF));
     slider.setColour(juce::Slider::textBoxBackgroundColourId, juce::Colour(0xFF2C2C3E));
     slider.setColour(juce::Slider::textBoxOutlineColourId, juce::Colour(0xFF3D3D50));
     addAndMakeVisible(slider);
 
     label.setText(text, juce::dontSendNotification);
-    label.setFont(juce::Font(juce::FontOptions(11.0f)));
-    label.setColour(juce::Label::textColourId, juce::Colour(0xFF8B8B8B));
+    label.setFont(juce::Font(juce::FontOptions(13.0f, juce::Font::bold)));
+    label.setColour(juce::Label::textColourId, juce::Colour(0xFFFFFFFF));
     label.setJustificationType(juce::Justification::centred);
     addAndMakeVisible(label);
 
