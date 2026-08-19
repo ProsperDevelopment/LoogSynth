@@ -46,6 +46,27 @@ public:
 
     inline void processSample(float& left, float& right)
     {
+        // Apply parameter changes to all active voices every sample
+        double atk = attackTime.load();
+        double dec = decayTime.load();
+        double sus = sustainLevel.load();
+        double rel = releaseTime.load();
+        bool noise = noiseEnabled.load();
+        int noiseP = noisePeriod.load();
+
+        for (auto& voice : voices)
+        {
+            if (voice.isActive())
+            {
+                voice.setAttack(atk);
+                voice.setDecay(dec);
+                voice.setSustain(sus);
+                voice.setRelease(rel);
+                voice.setNoiseEnabled(noise);
+                voice.setNoisePeriod(noiseP);
+            }
+        }
+
         float mixL = 0.0f, mixR = 0.0f;
         int activeCount = 0;
 
