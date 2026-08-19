@@ -28,6 +28,13 @@ public:
         midiNote = -1;
         envLevel = 0.0;
         state = State::Idle;
+        // Flush ayumi state to prevent residual noise
+        ayumi_set_volume(&ay, 0, 0);
+        ayumi_process(&ay);
+        ayumi_remove_dc(&ay);
+        ayumi_set_volume(&ay, 0, 0);
+        ayumi_process(&ay);
+        ayumi_remove_dc(&ay);
     }
 
     void noteOn(int note, double velocity)
@@ -73,13 +80,30 @@ public:
                 break;
             case State::Release:
                 envLevel -= releaseInc;
-                if (envLevel <= 0.0) { envLevel = 0.0; state = State::Idle; active = false; left = 0.0f; right = 0.0f; return; }
+                if (envLevel <= 0.0)
+                {
+                    envLevel = 0.0; state = State::Idle; active = false;
+                    // Flush ayumi to prevent residual noise
+                    ayumi_set_volume(&ay, 0, 0);
+                    ayumi_process(&ay);
+                    ayumi_remove_dc(&ay);
+                    left = 0.0f; right = 0.0f;
+                    return;
+                }
                 break;
         }
 
         // Set volume BEFORE process (ayumi applies it to current sample)
         int vol = (int)(envLevel * 15.0 * velocityLevel);
         vol = std::clamp(vol, 0, 15);
+
+        // If volume is zero, skip ayumi processing to avoid noise
+        if (vol == 0)
+        {
+            left = 0.0f; right = 0.0f;
+            return;
+        }
+
         ayumi_set_volume(&ay, 0, vol);
 
         ayumi_process(&ay);
