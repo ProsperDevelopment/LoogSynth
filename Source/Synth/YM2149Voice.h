@@ -14,11 +14,10 @@ public:
     void prepareToPlay(double sampleRate)
     {
         sr = sampleRate;
-        // YM2149 clock: 2 MHz typical
         ayumi_configure(&ay, 1, 2000000.0, (int)sr);
-        ayumi_set_pan(&ay, 0, 0.5, 1);
+        ayumi_set_pan(&ay, 0, 0.0, 1);
         ayumi_set_pan(&ay, 1, 0.5, 1);
-        ayumi_set_pan(&ay, 2, 0.5, 1);
+        ayumi_set_pan(&ay, 2, 1.0, 1);
         reset();
     }
 
@@ -29,9 +28,6 @@ public:
         midiNote = -1;
         envLevel = 0.0;
         state = State::Idle;
-        ayumi_set_volume(&ay, 0, 0);
-        ayumi_set_volume(&ay, 1, 0);
-        ayumi_set_volume(&ay, 2, 0);
     }
 
     void noteOn(int note, double velocity)
@@ -44,11 +40,10 @@ public:
         state = State::Attack;
         envLevel = 0.0;
 
-        // Set tone period for channel 0
         // YM2149 clock = 2MHz, period = clock / (freq * 16)
         int period = std::max(1, (int)(2000000.0 / (frequency * 16.0)));
         ayumi_set_tone(&ay, 0, period);
-        ayumi_set_mixer(&ay, 0, 0, 1, 1); // tone on, noise off, envelope on
+        ayumi_set_mixer(&ay, 0, 0, 1, 0); // tone on, noise off, envelope off
     }
 
     void noteOff()
@@ -75,28 +70,23 @@ public:
                 if (envLevel <= sustainLevel) { envLevel = sustainLevel; state = State::Sustain; }
                 break;
             case State::Sustain:
-                envLevel = sustainLevel;
                 break;
             case State::Release:
                 envLevel -= releaseInc;
-                if (envLevel <= 0.0) { envLevel = 0.0; state = State::Idle; active = false; }
+                if (envLevel <= 0.0) { envLevel = 0.0; state = State::Idle; active = false; left = 0.0f; right = 0.0f; return; }
                 break;
         }
 
-        // Map envelope to YM2149 volume (0-15)
+        // Set volume BEFORE process (ayumi applies it to current sample)
         int vol = (int)(envLevel * 15.0 * velocityLevel);
         vol = std::clamp(vol, 0, 15);
         ayumi_set_volume(&ay, 0, vol);
 
-        // Noise
-        if (noiseEnabled)
-            ayumi_set_noise(&ay, noisePeriod);
-
         ayumi_process(&ay);
         ayumi_remove_dc(&ay);
 
-        left = (float)ay.left * 0.5f;
-        right = (float)ay.right * 0.5f;
+        left = (float)ay.left;
+        right = (float)ay.right;
 
         age += 1.0;
     }
@@ -105,10 +95,23 @@ public:
     int getMidiNote() const { return midiNote; }
     double getAge() const { return age; }
 
-    void setAttack(double seconds) { attackTime = seconds; attackInc = (sr > 0) ? 1.0 / (seconds * sr) : 0.01; }
-    void setDecay(double seconds) { decayTime = seconds; decayInc = (sr > 0 && seconds > 0) ? (1.0 - sustainLevel) / (seconds * sr) : 0.01; }
+    void setAttack(double seconds)
+    {
+        attackTime = std::max(0.001, seconds);
+        attackInc = (sr > 0) ? 1.0 / (attackTime * sr) : 0.01;
+    }
+    void setDecay(double seconds)
+    {
+        decayTime = std::max(0.001, seconds);
+        double range = std::max(0.001, 1.0 - sustainLevel);
+        decayInc = (sr > 0) ? range / (decayTime * sr) : 0.01;
+    }
     void setSustain(double level) { sustainLevel = std::clamp(level, 0.0, 1.0); }
-    void setRelease(double seconds) { releaseTime = seconds; releaseInc = (sr > 0 && seconds > 0) ? 1.0 / (seconds * sr) : 0.01; }
+    void setRelease(double seconds)
+    {
+        releaseTime = std::max(0.001, seconds);
+        releaseInc = (sr > 0) ? 1.0 / (releaseTime * sr) : 0.01;
+    }
     void setNoiseEnabled(bool enabled) { noiseEnabled = enabled; }
     void setNoisePeriod(int period) { noisePeriod = std::clamp(period, 0, 31); }
 
@@ -125,7 +128,7 @@ private:
     bool active = false;
     State state = State::Idle;
 
-    double attackTime = 0.01, decayTime = 0.1, sustainLevel = 0.7, releaseTime = 0.1;
+    double attackTime = 0.01, decayTime = 0.1, sustainLevel = 0.7, releaseTime = 0.3;
     double attackInc = 0.01, decayInc = 0.01, releaseInc = 0.01;
 
     bool noiseEnabled = false;

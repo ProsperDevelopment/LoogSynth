@@ -45,6 +45,13 @@ target_sources(LoogSynth PRIVATE
     Source/Synth/ym2149/ayumi.c
 )
 
+juce_add_binary_data(LoogSynthBinaryData
+    HEADER_NAME BinaryData.h
+    NAMESPACE BinaryData
+    SOURCES
+        Resources/background.jpg
+)
+
 target_compile_features(LoogSynth PRIVATE cxx_std_17)
 
 target_compile_definitions(LoogSynth
@@ -63,6 +70,7 @@ target_link_libraries(LoogSynth
         juce::juce_dsp
         juce::juce_core
         juce::juce_gui_basics
+        LoogSynthBinaryData
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_warning_flags
