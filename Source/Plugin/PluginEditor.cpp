@@ -117,8 +117,7 @@ void LoogSynthEditor::paint(juce::Graphics& g)
 
     // Section dividers
     g.setColour(juce::Colour(0xFF0F3460));
-    g.drawLine(320.0f, 50.0f, 320.0f, (float)bounds.getHeight() - 10, 1.0f);
-    g.drawLine(620.0f, 50.0f, 620.0f, (float)bounds.getHeight() - 10, 1.0f);
+    g.drawLine(360.0f, 50.0f, 360.0f, (float)bounds.getHeight() - 10, 1.0f);
 
     // Title
     g.setColour(juce::Colour(0xFFEAEAEA));
@@ -129,7 +128,6 @@ void LoogSynthEditor::paint(juce::Graphics& g)
 void LoogSynthEditor::resized()
 {
     const int knobSize = 72;
-    const int largeKnobSize = 88;
     const int labelH = 18;
     const int topY = 55;
 
@@ -139,29 +137,24 @@ void LoogSynthEditor::resized()
         label.setBounds(x, y + size + 4, size, labelH);
     };
 
-    // ── PSG Section (0-360) ─────────────────────────────────────────────────
-    psgSectionLabel.setBounds(10, topY, 200, 24);
+    // ── Row 1: PSG + Envelope + Noise (top half) ────────────────────────────
 
-    // Channel 1
+    // PSG Section (left)
+    psgSectionLabel.setBounds(10, topY, 200, 24);
     placeKnob(ch1FreqSlider, ch1FreqLabel, 15, topY + 35, knobSize);
     placeKnob(ch1VolSlider, ch1VolLabel, 90, topY + 35, knobSize);
-
-    // Channel 2
     placeKnob(ch2FreqSlider, ch2FreqLabel, 15, topY + 130, knobSize);
     placeKnob(ch2VolSlider, ch2VolLabel, 90, topY + 130, knobSize);
-
-    // Channel 3
     placeKnob(ch3FreqSlider, ch3FreqLabel, 15, topY + 225, knobSize);
     placeKnob(ch3VolSlider, ch3VolLabel, 90, topY + 225, knobSize);
 
-    // Noise
+    // Noise (right of PSG)
     placeKnob(noisePeriodSlider, noisePeriodLabel, 220, topY + 35, knobSize);
     noiseEnableButton.setBounds(220, topY + 130, 100, 28);
     noiseEnableLabel.setBounds(220, topY + 158, 100, 16);
 
-    // ── Envelope Section (360-660) ──────────────────────────────────────────
+    // Envelope Section (center-right)
     envelopeSectionLabel.setBounds(370, topY, 200, 24);
-
     placeKnob(envRateSlider, envRateLabel, 380, topY + 35, knobSize);
     placeKnob(ampAttackSlider, ampAttackLabel, 460, topY + 35, knobSize);
     placeKnob(ampDecaySlider, ampDecayLabel, 540, topY + 35, knobSize);
@@ -173,13 +166,14 @@ void LoogSynthEditor::resized()
     algorithmBox.setBounds(380, topY + 148, 140, 26);
     randomizeButton.setBounds(530, topY + 148, 70, 26);
 
-    // ── Controls Section (660+) ─────────────────────────────────────────────
-    controlSectionLabel.setBounds(700, topY, 200, 24);
+    // ── Row 2: Controls (below envelope) ────────────────────────────────────
+    int row2Y = topY + 320;
 
-    placeKnob(transposeSlider, transposeLabel, 710, topY + 35, knobSize);
-    placeKnob(octaveSlider, octaveLabel, 790, topY + 35, knobSize);
-    placeKnob(volumeSlider, volumeLabel, 870, topY + 35, knobSize);
-    placeKnob(panSlider, panLabel, 710, topY + 130, knobSize);
+    controlSectionLabel.setBounds(380, row2Y, 200, 24);
+    placeKnob(transposeSlider, transposeLabel, 380, row2Y + 30, knobSize);
+    placeKnob(octaveSlider, octaveLabel, 460, row2Y + 30, knobSize);
+    placeKnob(volumeSlider, volumeLabel, 540, row2Y + 30, knobSize);
+    placeKnob(panSlider, panLabel, 620, row2Y + 30, knobSize);
 }
 
 void LoogSynthEditor::setupKnob(juce::Slider& slider, juce::Label& label, const juce::String& text,
