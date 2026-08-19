@@ -25,15 +25,11 @@ jobs:
       - name: Build Standalone
         run: cmake --build build --target LoogSynth_Standalone -j$(sysctl -n hw.ncpu)
 
-      - name: Build AU
-        run: cmake --build build --target LoogSynth_AU -j$(sysctl -n hw.ncpu)
-
       - name: Create installer DMG
         run: |
           mkdir -p dist/LoogSynth
           cp -R build/LoogSynth_artefacts/Release/VST3/LoogSynth.vst3 dist/LoogSynth/
           cp -R build/LoogSynth_artefacts/Release/Standalone/LoogSynth.app dist/LoogSynth/
-          cp -R build/LoogSynth_artefacts/Release/Standalone/LoogSynth.component dist/LoogSynth/ 2>/dev/null || true
           hdiutil create -volname "LoogSynth" -srcfolder dist/LoogSynth -ov -format UDZO dist/LoogSynth.dmg
 
       - name: Upload DMG
