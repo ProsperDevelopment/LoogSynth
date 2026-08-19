@@ -5,9 +5,9 @@
 LoogSynthEditor::LoogSynthEditor(LoogSynthProcessor& p)
     : AudioProcessorEditor(&p), processorRef(p)
 {
-    setSize(900, 520);
+    setSize(1000, 580);
     setResizable(true, true);
-    setResizeLimits(720, 416, 1800, 1040);
+    setResizeLimits(800, 480, 2000, 1200);
 
     auto& apvts = processorRef.apvts;
 
@@ -15,7 +15,7 @@ LoogSynthEditor::LoogSynthEditor(LoogSynthProcessor& p)
     auto setupSectionLabel = [&](juce::Label& lbl, const juce::String& text)
     {
         lbl.setText(text, juce::dontSendNotification);
-        lbl.setFont(juce::Font(juce::FontOptions(14.0f, juce::Font::bold)));
+        lbl.setFont(juce::Font(juce::FontOptions(16.0f, juce::Font::bold)));
         lbl.setColour(juce::Label::textColourId, juce::Colour(0xFFE94560));
         lbl.setJustificationType(juce::Justification::centredLeft);
         addAndMakeVisible(lbl);
@@ -125,64 +125,64 @@ void LoogSynthEditor::paint(juce::Graphics& g)
 
 void LoogSynthEditor::resized()
 {
-    const int knobSize = 52;
-    const int largeKnobSize = 64;
-    const int labelH = 14;
+    const int knobSize = 64;
+    const int largeKnobSize = 80;
+    const int labelH = 16;
     const int topY = 55;
 
     auto placeKnob = [&](juce::Slider& slider, juce::Label& label, int x, int y, int size)
     {
         slider.setBounds(x, y, size, size);
-        label.setBounds(x, y + size + 2, size, labelH);
+        label.setBounds(x, y + size + 4, size, labelH);
     };
 
-    // ── PSG Section (0-320) ─────────────────────────────────────────────────
-    psgSectionLabel.setBounds(10, topY, 150, 20);
+    // ── PSG Section (0-360) ─────────────────────────────────────────────────
+    psgSectionLabel.setBounds(10, topY, 200, 24);
 
     // Channel 1
-    placeKnob(ch1FreqSlider, ch1FreqLabel, 15, topY + 30, knobSize);
-    placeKnob(ch1VolSlider, ch1VolLabel, 80, topY + 30, knobSize);
+    placeKnob(ch1FreqSlider, ch1FreqLabel, 15, topY + 35, knobSize);
+    placeKnob(ch1VolSlider, ch1VolLabel, 90, topY + 35, knobSize);
 
     // Channel 2
-    placeKnob(ch2FreqSlider, ch2FreqLabel, 15, topY + 110, knobSize);
-    placeKnob(ch2VolSlider, ch2VolLabel, 80, topY + 110, knobSize);
+    placeKnob(ch2FreqSlider, ch2FreqLabel, 15, topY + 130, knobSize);
+    placeKnob(ch2VolSlider, ch2VolLabel, 90, topY + 130, knobSize);
 
     // Channel 3
-    placeKnob(ch3FreqSlider, ch3FreqLabel, 15, topY + 190, knobSize);
-    placeKnob(ch3VolSlider, ch3VolLabel, 80, topY + 190, knobSize);
+    placeKnob(ch3FreqSlider, ch3FreqLabel, 15, topY + 225, knobSize);
+    placeKnob(ch3VolSlider, ch3VolLabel, 90, topY + 225, knobSize);
 
     // Noise
-    placeKnob(noisePeriodSlider, noisePeriodLabel, 200, topY + 30, knobSize);
-    noiseEnableButton.setBounds(200, topY + 110, 80, 24);
-    noiseEnableLabel.setBounds(200, topY + 134, 80, 14);
+    placeKnob(noisePeriodSlider, noisePeriodLabel, 220, topY + 35, knobSize);
+    noiseEnableButton.setBounds(220, topY + 130, 100, 28);
+    noiseEnableLabel.setBounds(220, topY + 158, 100, 16);
 
-    // ── Envelope Section (320-620) ──────────────────────────────────────────
-    envelopeSectionLabel.setBounds(330, topY, 150, 20);
+    // ── Envelope Section (360-660) ──────────────────────────────────────────
+    envelopeSectionLabel.setBounds(370, topY, 200, 24);
 
-    placeKnob(ampAttackSlider, ampAttackLabel, 340, topY + 30, knobSize);
-    placeKnob(ampDecaySlider, ampDecayLabel, 410, topY + 30, knobSize);
-    placeKnob(ampSustainSlider, ampSustainLabel, 480, topY + 30, knobSize);
-    placeKnob(ampReleaseSlider, ampReleaseLabel, 550, topY + 30, knobSize);
+    placeKnob(ampAttackSlider, ampAttackLabel, 380, topY + 35, knobSize);
+    placeKnob(ampDecaySlider, ampDecayLabel, 460, topY + 35, knobSize);
+    placeKnob(ampSustainSlider, ampSustainLabel, 540, topY + 35, knobSize);
+    placeKnob(ampReleaseSlider, ampReleaseLabel, 620, topY + 35, knobSize);
 
     // Mode selector
-    algorithmLabel.setBounds(340, topY + 110, 80, 14);
-    algorithmBox.setBounds(340, topY + 125, 120, 22);
-    randomizeButton.setBounds(470, topY + 125, 60, 22);
+    algorithmLabel.setBounds(380, topY + 130, 100, 16);
+    algorithmBox.setBounds(380, topY + 148, 140, 26);
+    randomizeButton.setBounds(530, topY + 148, 70, 26);
 
-    // ── Controls Section (620+) ─────────────────────────────────────────────
-    controlSectionLabel.setBounds(630, topY, 150, 20);
+    // ── Controls Section (660+) ─────────────────────────────────────────────
+    controlSectionLabel.setBounds(700, topY, 200, 24);
 
-    placeKnob(transposeSlider, transposeLabel, 640, topY + 30, knobSize);
-    placeKnob(octaveSlider, octaveLabel, 710, topY + 30, knobSize);
-    placeKnob(volumeSlider, volumeLabel, 780, topY + 30, knobSize);
-    placeKnob(panSlider, panLabel, 640, topY + 110, knobSize);
+    placeKnob(transposeSlider, transposeLabel, 710, topY + 35, knobSize);
+    placeKnob(octaveSlider, octaveLabel, 790, topY + 35, knobSize);
+    placeKnob(volumeSlider, volumeLabel, 870, topY + 35, knobSize);
+    placeKnob(panSlider, panLabel, 710, topY + 130, knobSize);
 }
 
 void LoogSynthEditor::setupKnob(juce::Slider& slider, juce::Label& label, const juce::String& text,
                                  const juce::String& paramId)
 {
     slider.setSliderStyle(juce::Slider::RotaryHorizontalDrag);
-    slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 14);
+    slider.setTextBoxStyle(juce::Slider::TextBoxBelow, false, 60, 18);
     slider.setColour(juce::Slider::rotarySliderFillColourId, juce::Colour(0xFFE94560));
     slider.setColour(juce::Slider::rotarySliderOutlineColourId, juce::Colour(0xFF3D3D50));
     slider.setColour(juce::Slider::thumbColourId, juce::Colour(0xFFEAEAEA));
@@ -192,7 +192,7 @@ void LoogSynthEditor::setupKnob(juce::Slider& slider, juce::Label& label, const 
     addAndMakeVisible(slider);
 
     label.setText(text, juce::dontSendNotification);
-    label.setFont(juce::Font(juce::FontOptions(9.0f)));
+    label.setFont(juce::Font(juce::FontOptions(11.0f)));
     label.setColour(juce::Label::textColourId, juce::Colour(0xFF8B8B8B));
     label.setJustificationType(juce::Justification::centred);
     addAndMakeVisible(label);
