@@ -106,18 +106,9 @@ void LoogSynthEditor::paint(juce::Graphics& g)
     // Draw background image
     if (bgImage.isValid())
     {
-        // Draw cropped, slightly tilted in bottom-right
-        float imgW = (float)bgImage.getWidth();
-        float imgH = (float)bgImage.getHeight();
-        float targetW = 400.0f;
-        float targetH = targetW * (imgH / imgW);
-        float x = (float)bounds.getWidth() - targetW + 50.0f;
-        float y = (float)bounds.getHeight() - targetH + 30.0f;
-
         juce::Graphics::ScopedSaveState state(g);
-        g.setOpacity(0.15f); // subtle background
-        g.addTransform(juce::AffineTransform::rotation(-0.08f, x + targetW * 0.5f, y + targetH * 0.5f));
-        g.drawImageWithin(bgImage, (int)x, (int)y, (int)targetW, (int)targetH,
+        g.setOpacity(0.2f);
+        g.drawImageWithin(bgImage, 0, 0, bounds.getWidth(), bounds.getHeight(),
                           juce::RectanglePlacement::centred);
     }
 
