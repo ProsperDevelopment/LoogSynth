@@ -13,7 +13,7 @@ public:
 
     void prepareToPlay(double sampleRate)
     {
-        sr = sampleRate;
+        sr = std::clamp(sampleRate, 8000.0, 192000.0);
         ayumi_configure(&ay, 1, 2000000.0, (int)sr);
         ayumi_set_pan(&ay, 0, 0.0, 1);
         ayumi_set_pan(&ay, 1, 0.5, 1);
