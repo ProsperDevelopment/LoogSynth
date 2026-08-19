@@ -39,9 +39,9 @@ private:
     juce::Label noiseEnableLabel;
 
     // ── Envelope ────────────────────────────────────────────────────────────
-    juce::Slider ampAttackSlider, ampDecaySlider, ampSustainSlider, ampReleaseSlider;
-    juce::Label ampAttackLabel, ampDecayLabel, ampSustainLabel, ampReleaseLabel;
-    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> ampAttackAttachment, ampDecayAttachment, ampSustainAttachment, ampReleaseAttachment;
+    juce::Slider envRateSlider, ampAttackSlider, ampDecaySlider, ampSustainSlider, ampReleaseSlider;
+    juce::Label envRateLabel, ampAttackLabel, ampDecayLabel, ampSustainLabel, ampReleaseLabel;
+    std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> envRateAttachment, ampAttackAttachment, ampDecayAttachment, ampSustainAttachment, ampReleaseAttachment;
 
     // ── Controls ────────────────────────────────────────────────────────────
     juce::Slider transposeSlider, octaveSlider, volumeSlider, panSlider;

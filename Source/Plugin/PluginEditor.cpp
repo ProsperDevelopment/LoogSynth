@@ -51,6 +51,9 @@ LoogSynthEditor::LoogSynthEditor(LoogSynthProcessor& p)
     addAndMakeVisible(noiseEnableLabel);
 
     // ── Envelope ────────────────────────────────────────────────────────────
+    setupKnob(envRateSlider, envRateLabel, "Rate", "env_rate");
+    envRateAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(apvts, "env_rate", envRateSlider);
+
     setupKnob(ampAttackSlider, ampAttackLabel, "Attack", "amp_attack");
     ampAttackAttachment = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(apvts, "amp_attack", ampAttackSlider);
 
@@ -159,10 +162,11 @@ void LoogSynthEditor::resized()
     // ── Envelope Section (360-660) ──────────────────────────────────────────
     envelopeSectionLabel.setBounds(370, topY, 200, 24);
 
-    placeKnob(ampAttackSlider, ampAttackLabel, 380, topY + 35, knobSize);
-    placeKnob(ampDecaySlider, ampDecayLabel, 460, topY + 35, knobSize);
-    placeKnob(ampSustainSlider, ampSustainLabel, 540, topY + 35, knobSize);
-    placeKnob(ampReleaseSlider, ampReleaseLabel, 620, topY + 35, knobSize);
+    placeKnob(envRateSlider, envRateLabel, 380, topY + 35, knobSize);
+    placeKnob(ampAttackSlider, ampAttackLabel, 460, topY + 35, knobSize);
+    placeKnob(ampDecaySlider, ampDecayLabel, 540, topY + 35, knobSize);
+    placeKnob(ampSustainSlider, ampSustainLabel, 620, topY + 35, knobSize);
+    placeKnob(ampReleaseSlider, ampReleaseLabel, 700, topY + 35, knobSize);
 
     // Mode selector
     algorithmLabel.setBounds(380, topY + 130, 100, 16);

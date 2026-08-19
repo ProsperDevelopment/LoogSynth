@@ -34,14 +34,17 @@ void LoogSynthProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     }
 
     // Update synth parameters from APVTS
+    double envRate = 1.0;
+    if (auto* rate = apvts.getRawParameterValue("env_rate"))
+        envRate = rate->load();
     if (auto* attack = apvts.getRawParameterValue("amp_attack"))
-        synth.setAttack(attack->load());
+        synth.setAttack(attack->load() / envRate);
     if (auto* decay = apvts.getRawParameterValue("amp_decay"))
-        synth.setDecay(decay->load());
+        synth.setDecay(decay->load() / envRate);
     if (auto* sus = apvts.getRawParameterValue("amp_sustain"))
         synth.setSustain(sus->load() / 100.0);
     if (auto* rel = apvts.getRawParameterValue("amp_release"))
-        synth.setRelease(rel->load());
+        synth.setRelease(rel->load() / envRate);
 
     // Noise control
     if (auto* noiseVol = apvts.getRawParameterValue("op1_level"))
@@ -288,6 +291,10 @@ LoogSynthProcessor::createParameterLayout()
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{"amp_release", 1}, "Amp Release",
         juce::NormalisableRange<float>(0.0001f, 10.0f, 0.0f, timeSkew), 0.2f));
+
+    layout.add(std::make_unique<juce::AudioParameterFloat>(
+        juce::ParameterID{"env_rate", 1}, "Env Rate",
+        juce::NormalisableRange<float>(0.1f, 5.0f, 0.01f), 1.0f));
 
     layout.add(std::make_unique<juce::AudioParameterFloat>(
         juce::ParameterID{"amp_velocity_to_amp", 1}, "Velocity to Amp",
