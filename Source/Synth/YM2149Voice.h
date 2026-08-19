@@ -76,6 +76,9 @@ public:
                 if (envLevel <= 0.0)
                 {
                     envLevel = 0.0; state = State::Idle; active = false;
+                    // Run a few silent samples to flush DC filter cleanly
+                    ayumi_set_volume(&ay, 0, 0);
+                    for (int i = 0; i < 32; ++i) ayumi_process(&ay);
                     left = 0.0f; right = 0.0f;
                     return;
                 }
